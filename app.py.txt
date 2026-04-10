@@ -1,0 +1,59 @@
+import streamlit as st
+from datetime import datetime
+
+# Configuración de la página
+st.set_page_config(page_title="SIGMP - Reporte de Montaje", page_icon="🏗️")
+
+# Estilos personalizados para mantener tu estética azul
+st.markdown("""
+    <style>
+    .main { background-color: #f0f2f5; }
+    .stButton>button { background-color: #004a99; color: white; width: 100%; }
+    .stProgress > div > div > div > div { background-color: #004a99; }
+    </style>
+    """, unsafe_allow_html=True)
+
+st.title("🏗️ SIGMP: Reporte Diario")
+st.subheader("Ingeniería de Superficies")
+
+# --- SECCIÓN 1: DATOS GENERALES ---
+with st.expander("📌 Datos del Proyecto", expanded=True):
+    col1, col2 = st.columns(2)
+    with col1:
+        proyecto_id = st.text_input("ID o Nombre del Proyecto")
+        fecha = st.date_input("Fecha de Reporte", datetime.now())
+    with col2:
+        estado = st.selectbox("Estado General", ["🟢 OK", "🟡 ALERTA", "🔴 CRÍTICO"])
+
+# --- SECCIÓN 2: AVANCE FÍSICO ---
+with st.expander("📊 Avance vs GANTT", expanded=True):
+    planificado = st.slider("% Planificado Acumulado", 0, 100, 50)
+    real = st.slider("% Real Ejecutado", 0, 100, 45)
+    desvio = real - planificado
+    st.metric("Desvío (SV)", f"{desvio}%", delta_color="inverse")
+
+# --- SECCIÓN 3: MUDAS Y BLOQUEOS ---
+with st.expander("⚠️ Tiempos Muertos (Mudas)", expanded=True):
+    origen = st.multiselect("Origen del retraso", ["Cliente", "Ingeniería", "Fabricación", "Logística", "N/A"])
+    horas_perdidas = st.number_input("Horas hombre perdidas", min_value=0.0, step=0.5)
+    causa_detalle = st.text_area("Descripción breve de la causa")
+
+# --- SECCIÓN 4: AUTONOMÍA Y FOTOS ---
+with st.expander("🛠️ Acciones y Evidencia", expanded=True):
+    autonomia = st.text_input("Acción tomada (Autonomía Nivel A)")
+    st.info("📸 Recuerda subir las fotos de bultos y avances al grupo de WhatsApp.")
+
+# --- GENERACIÓN DE REPORTE ---
+if st.button("GENERAR REPORTE PARA WHATSAPP"):
+    reporte_txt = f"""*PROYECTO:* {proyecto_id}
+*FECHA:* {fecha.strftime('%d/%m/%Y')}
+*ESTADO:* {estado}
+
+1. *AVANCE:* {planificado}% Plan vs {real}% Real
+2. *DESVÍO:* {desvio}%
+3. *MUDAS:* {horas_perdidas}hs - {causa_detalle if causa_detalle else 'Sin bloqueos'}
+4. *AUTONOMÍA:* {autonomia}
+5. *ORIGEN:* {', '.join(origen)}"""
+    
+    st.code(reporte_txt, language="text")
+    st.success("Copia el texto de arriba y pégalo en el grupo de WhatsApp.")
